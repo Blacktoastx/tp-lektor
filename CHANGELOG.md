@@ -3,6 +3,12 @@
 Die Versionsnummer steht in `manifest.json` und wird in den Einstellungen angezeigt.
 Kleine Korrekturen erhöhen die letzte Stelle (2.1.0 → 2.1.1), neue Funktionen die mittlere (2.1.x → 2.2.0).
 
+## 2.6.1 – 2026-12-01
+
+- API-Key wechseln repariert: Das Feld in den Einstellungen ist jetzt leer und nimmt nur einen neuen Key auf. Darunter steht, welcher Key aktiv ist (Anfang und letzte 4 Zeichen). Leer lassen behält den aktiven Key.
+- Der neue Key wird geprüft, der alte Eintrag im sicheren Speicher entfernt und der neue nach dem Speichern zurückgelesen. Klappt das nicht, erscheint eine Fehlermeldung statt stillschweigend weiter den alten Key zu nutzen.
+- Leerzeichen und Zeilenumbrüche, die beim Einfügen mitkommen, werden aus dem Key entfernt.
+
 ## 2.6.0 – 2026-11-06
 
 - Neue Einstellung „Sprache des Textes“: Deutsch, Englisch oder Gemischt.

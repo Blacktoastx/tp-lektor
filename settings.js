@@ -16,7 +16,25 @@ const loadApiKey = async () => {
   }
 };
 
-const saveApiKey = (apiKey) => secureStorage.setItem(API_KEY_STORAGE_KEY, apiKey);
+// Alten Eintrag zuerst entfernen und danach zurücklesen: Nur so ist sicher, dass der neue Key
+// wirklich gespeichert ist und nach einem Neustart nicht wieder der alte geladen wird.
+const saveApiKey = async (apiKey) => {
+  try {
+    await secureStorage.removeItem(API_KEY_STORAGE_KEY);
+  } catch {
+    // Es gab noch keinen gespeicherten Key.
+  }
+  await secureStorage.setItem(API_KEY_STORAGE_KEY, apiKey);
+  if ((await loadApiKey()) !== apiKey) {
+    throw new Error("Der neue API-Key konnte nicht gespeichert werden. Bitte InDesign neu starten und erneut versuchen.");
+  }
+};
+
+// Leerzeichen und Zeilenumbrüche aus dem Einfügen entfernen, sie gehören nie zum Key.
+const cleanApiKey = (text) => String(text || "").replace(/\s+/g, "");
+
+// Zeigt nur Anfang und Ende, damit man erkennt, welcher Key aktiv ist.
+const maskApiKey = (apiKey) => (apiKey ? `${apiKey.slice(0, 3)}…${apiKey.slice(-4)}` : "keiner");
 
 const inDesignUserName = () => {
   try {
@@ -54,4 +72,4 @@ const savePreferences = (changes) => {
   return merged;
 };
 
-module.exports = { loadApiKey, saveApiKey, loadPreferences, savePreferences };
+module.exports = { loadApiKey, saveApiKey, cleanApiKey, maskApiKey, loadPreferences, savePreferences };

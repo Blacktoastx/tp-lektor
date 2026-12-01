@@ -792,7 +792,7 @@ const bindFieldBlur = () => {
 
 const saveSetup = async () => {
   const userName = $("setupName").value.trim();
-  const apiKey = $("setupApiKey").value.trim();
+  const apiKey = settings.cleanApiKey($("setupApiKey").value);
   if (!userName) throw new Error("Bitte gib deinen Namen ein.");
   if (!apiKey) throw new Error("Bitte gib deinen API-Key ein.");
 
@@ -829,7 +829,7 @@ const createOption = (option, isOn, onSelect) => {
   return row;
 };
 
-const settingsDraft = { model: "", effort: "", language: "", colors: null };
+const settingsDraft = { model: "", effort: "", language: "", apiKey: "", colors: null };
 
 // ---------- Farbeinstellungen ----------
 
@@ -951,7 +951,11 @@ const openSettings = () => {
   settingsDraft.colors = colors.normalizeColorSettings(preferences.colors);
   const isKnownModel = MODEL_OPTIONS.some((option) => option.id === preferences.model);
   $("settingsName").value = preferences.userName;
-  $("settingsApiKey").value = state.apiKey;
+  // Das Feld bleibt leer: Ein neuer Key wird nur gesetzt, wenn hier etwas eingetragen wird.
+  // So kann beim Löschen und Einfügen kein Rest des alten Keys stehen bleiben.
+  $("settingsApiKey").value = "";
+  settingsDraft.apiKey = "";
+  $("settingsApiKeyActive").textContent = `Aktiver Key: ${settings.maskApiKey(state.apiKey)}`;
   $("settingsCustomModel").value = isKnownModel ? "" : preferences.model;
   $("settingsSaveLogs").checked = preferences.saveRunLogs;
   $("versionLabel").textContent = `TP Lektor ${pluginVersion()}`.trim();
@@ -963,15 +967,22 @@ const openSettings = () => {
 
 const saveSettings = async () => {
   const userName = $("settingsName").value.trim();
-  const apiKey = $("settingsApiKey").value.trim();
+  // Feldwert und zuletzt getippter Wert: Je nach InDesign-Version ist der Feldwert beim Klick noch nicht aktualisiert.
+  const newApiKey = settings.cleanApiKey($("settingsApiKey").value) || settingsDraft.apiKey;
   const customModel = $("settingsCustomModel").value.trim();
   if (!userName) throw new Error("Bitte gib deinen Namen ein.");
-  if (!apiKey) throw new Error("Bitte gib deinen API-Key ein.");
 
-  if (apiKey !== state.apiKey) {
-    await verifyApiKey(apiKey);
-    await settings.saveApiKey(apiKey);
-    state.apiKey = apiKey;
+  let keyMessage = "";
+  if (newApiKey && newApiKey !== state.apiKey) {
+    $("btnSettingsSave").textContent = "Key wird geprüft …";
+    try {
+      await verifyApiKey(newApiKey);
+      await settings.saveApiKey(newApiKey);
+    } finally {
+      $("btnSettingsSave").textContent = "Speichern";
+    }
+    state.apiKey = newApiKey;
+    keyMessage = ` Neuer API-Key aktiv (${settings.maskApiKey(newApiKey)}).`;
   }
   settings.savePreferences({
     userName,
@@ -983,7 +994,7 @@ const saveSettings = async () => {
   });
   showScreen("main");
   render();
-  showNotice("Einstellungen gespeichert.");
+  showNotice(`Einstellungen gespeichert.${keyMessage}`);
 };
 
 const clearDocumentLogs = () => {
@@ -1124,6 +1135,9 @@ const bindEvents = () => {
   });
   $("btnSettingsBack").addEventListener("click", () => showScreen("main"));
   $("btnSettingsSave").addEventListener("click", runSafely(saveSettings, "settingsNotice"));
+  $("settingsApiKey").addEventListener("input", (event) => {
+    settingsDraft.apiKey = settings.cleanApiKey(event.target.value);
+  });
   $("btnClearData").addEventListener("click", runSafely(clearDocumentData, "settingsNotice"));
   $("btnClearLogs").addEventListener("click", runSafely(clearDocumentLogs, "settingsNotice"));
   $("settingsSaveLogsLabel").addEventListener("click", () => {
