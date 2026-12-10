@@ -17,7 +17,7 @@ const ORTHOGRAPHY = {
 const TYPOGRAPHY = {
   de: `MIKRO- & MAKROTYPOGRAFIE nach DIN 5008:2020 (Typ: Typografie)
 TP Lektor prüft die meisten Typografie-Regeln bereits selbst mit festen Regeln. Melde zu den folgenden Punkten NICHTS, auch wenn du dort etwas findest:
-Leerzeichen (doppelt, vor oder nach Satzzeichen), Zahl und Einheit, Prozent, Grad, Paragraf, Abkürzungen wie „z. B.“, Gedankenstrich zwischen Wörtern, Bis-Strich zwischen Zahlen und Uhrzeiten, „von … bis …“, Uhrzeit- und Datumsformate, Zahlengliederung, Telefonnummern, Anführungszeichen, Apostroph, Auslassungspunkte, Malzeichen.
+Leerzeichen (doppelt, vor oder nach Satzzeichen), Zahl und Einheit, Prozent, Grad, Paragraf, Abkürzungen wie „z. B.“, Gedankenstrich zwischen Wörtern, Bis-Strich zwischen Zahlen, Uhrzeiten und Wochentagen (Mo. – Fr.), „von … bis …“, Uhrzeit- und Datumsformate, Zahlengliederung, Telefonnummern, Anführungszeichen, Apostroph, Auslassungspunkte, Malzeichen.
 
 Prüfe ausschließlich, was nur mit Sprachverständnis erkennbar ist:
 - Streckenstrich zwischen Orten, Namen oder Begriffen als Halbgeviertstrich MIT Leerzeichen: „Leipzig-Dresden“ → „Leipzig – Dresden“, „Bayern-Schalke“ (Spiel) → „Bayern – Schalke“. Echte Komposita wie „Baden-Württemberg“ oder „Max-Planck-Institut“ bleiben.
@@ -50,6 +50,35 @@ const EDITING = {
 - "original" ist ein zusammenhängender, exakter Ausschnitt von höchstens einem Satz, "korrektur" die verbesserte englische Fassung genau dieses Ausschnitts.`,
 };
 
+const EMPCO = {
+  de: `UMWELTAUSSAGEN NACH EMPCO (Typ: Umweltaussage)
+Seit dem 27.09.2026 gelten durch die EU-Richtlinie 2024/825 („EmpCo“) im UWG strengere Regeln für Umwelt- und Nachhaltigkeitswerbung gegenüber Verbrauchern. Melde Stellen, die dagegen verstoßen könnten:
+- Allgemeine Umweltaussagen ohne konkreten, belegbaren Inhalt: „umweltfreundlich“, „umweltschonend“, „grün“, „nachhaltig“, „ökologisch“, „klimafreundlich“, „naturfreundlich“, „CO₂-arm“, „ressourcenschonend“, „energieeffizient“, „biologisch abbaubar“ ohne Angabe, worauf es sich bezieht und wie es belegt ist.
+- Aussagen wie „klimaneutral“, „CO₂-neutral“, „klimapositiv“, „CO₂-kompensiert“ oder „reduzierter CO₂-Fußabdruck“ für Produkte, wenn sie auf Ausgleich (Kompensation) beruhen können. Diese sind für Produkte verboten.
+- Eigene oder nicht näher belegte Nachhaltigkeitssiegel und Gütezeichen („unser Öko-Siegel“, „Green Label“), die nicht auf einem Zertifizierungssystem beruhen oder staatlich festgelegt sind.
+- Umweltaussagen über das ganze Produkt oder Unternehmen, wenn sie offenbar nur einen Teil betreffen (z. B. nur die Verpackung).
+- Gesetzlich vorgeschriebene Eigenschaften als besonderen Vorteil darstellen („frei von FCKW“, „ohne Mikroplastik“, wo dies ohnehin verboten ist).
+- Künftige Umweltziele („bis 2030 klimaneutral“) ohne Hinweis auf einen konkreten, überprüfbaren Umsetzungsplan.
+- Unbelegte Aussagen zu Haltbarkeit, Reparierbarkeit oder Lebensdauer („hält ein Leben lang“).
+Regeln:
+- Melde nur werbliche Aussagen über Produkte, Dienstleistungen oder das Unternehmen. Neutrale Sachtexte, Zitate, Berichte über Dritte und konkrete, belegte Angaben („Verpackung aus 80 % Recyclingkarton“) sind kein Fehler.
+- "korrektur" ist eine konkrete, belegbare Formulierung. Fehlen dazu Fakten, setze Platzhalter in eckige Klammern, z. B. „umweltfreundliche Verpackung“ → „Verpackung aus [xx] % Recyclingkarton“. Oder streiche die pauschale Aussage.
+- "erklaerung" nennt kurz, welche Regel betroffen ist. Im Zweifel melden, die Stelle wird nur als Hinweis angezeigt.`,
+  en: `UMWELTAUSSAGEN NACH EMPCO, ENGLISCHER TEXT (Typ: Umweltaussage)
+Seit dem 27.09.2026 gelten durch die EU-Richtlinie 2024/825 („EmpCo“) strengere Regeln für Umwelt- und Nachhaltigkeitswerbung gegenüber Verbrauchern in der EU. Melde Stellen, die dagegen verstoßen könnten:
+- Allgemeine Umweltaussagen ohne konkreten, belegbaren Inhalt: „eco-friendly“, „environmentally friendly“, „green“, „sustainable“, „climate friendly“, „nature friendly“, „eco“, „low carbon“, „energy efficient“, „biodegradable“ ohne Angabe, worauf es sich bezieht und wie es belegt ist.
+- „carbon neutral“, „climate neutral“, „CO₂ neutral“, „net zero“, „climate positive“, „carbon offset“ für Produkte, wenn sie auf Ausgleich (Kompensation) beruhen können. Diese sind für Produkte verboten.
+- Eigene oder nicht näher belegte Nachhaltigkeitssiegel, die nicht auf einem Zertifizierungssystem beruhen oder staatlich festgelegt sind.
+- Umweltaussagen über das ganze Produkt oder Unternehmen, wenn sie offenbar nur einen Teil betreffen.
+- Gesetzlich vorgeschriebene Eigenschaften als besonderen Vorteil darstellen.
+- Künftige Umweltziele („net zero by 2030“) ohne Hinweis auf einen konkreten, überprüfbaren Umsetzungsplan.
+- Unbelegte Aussagen zu Haltbarkeit, Reparierbarkeit oder Lebensdauer.
+Regeln:
+- Melde nur werbliche Aussagen. Neutrale Sachtexte, Zitate und konkrete, belegte Angaben sind kein Fehler.
+- "korrektur" ist eine konkrete, belegbare englische Formulierung, bei fehlenden Fakten mit Platzhaltern in eckigen Klammern („packaging made from [xx]% recycled cardboard“), oder die pauschale Aussage wird gestrichen.
+- "erklaerung" (auf Deutsch) nennt kurz, welche Regel betroffen ist. Im Zweifel melden, die Stelle wird nur als Hinweis angezeigt.`,
+};
+
 const CHECKS = {
   orthography: {
     label: "Rechtschreibung & Grammatik",
@@ -65,6 +94,11 @@ const CHECKS = {
     label: "Lektorieren",
     types: ["Lektorat"],
     prompts: EDITING,
+  },
+  empco: {
+    label: "EmpCo-Umweltaussagen",
+    types: ["Umweltaussage"],
+    prompts: EMPCO,
   },
 };
 

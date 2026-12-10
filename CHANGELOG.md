@@ -3,6 +3,18 @@
 Die Versionsnummer steht in `manifest.json` und wird in den Einstellungen angezeigt.
 Kleine Korrekturen erhöhen die letzte Stelle (2.1.0 → 2.1.1), neue Funktionen die mittlere (2.1.x → 2.2.0).
 
+## 2.7.0 – 2026-12-10
+
+- Neue Funktion „EmpCo-Umweltaussagen“: prüft Umwelt- und Nachhaltigkeitswerbung nach den seit 27.09.2026 geltenden UWG-Regeln (EU-Richtlinie 2024/825). Gemeldet werden u. a. pauschale Aussagen wie „umweltfreundlich“ oder „nachhaltig“, „klimaneutral“ auf Basis von Kompensation, eigene Siegel, Aussagen über das ganze Produkt, die nur einen Teil betreffen, und Zukunftsziele ohne Plan. Vorschläge enthalten Platzhalter in eckigen Klammern für fehlende Fakten. Alle Funde sind Hinweise, keine Rechtsberatung. Funktioniert auch für englische Texte.
+- Neue Ansicht „Mein Profil“ (Personen-Symbol oben rechts): Statistik über alle Dokumente mit korrigierten und ignorierten Fehlern, Prüfungen, Dokumenten, geprüften Seiten, Übernahmequote, Fehlerarten und den 10 häufigsten Fehlern. Gespeichert nur auf diesem Rechner, getrennt nach Namen. Lässt sich zurücksetzen. Gezählt wird ab dieser Version.
+- Neue Modelle: GPT-6.1 Terra ist der neue Standard, dazu GPT-6 Luna (am günstigsten) und GPT-6.2 Sol. Im Vergleichstest fand Terra 29 von 30 Fehlern und lieferte die saubersten EmpCo-Vorschläge. Wer bisher den alten Standard GPT-5.4 mini nutzte, wechselt automatisch; ein anderes gewähltes Modell bleibt. GPT-5.4 mini steht weiter zur Auswahl, GPT-5.4 nano entfällt (OpenAI schaltet es am 01.04.2027 ab).
+- Die Gründlichkeit (Schnell/Gründlich) wird jetzt auch an GPT-6-Modelle übergeben.
+- Historie: Jede Prüfung zeigt Modell, Gründlichkeit, Funde gesamt, Dauer und geschätzte Kosten.
+- „Übernehmen“ und „Anzeigen“ finden die Stelle jetzt auch, wenn eine andere Korrektur im selben Satz den Text schon verändert hat, wenn sich zwei Funde überschneiden oder wenn derselbe Text mehrfach im Dokument steht (z. B. kopierte Seiten). Bisher kam dann „… wurde nicht mehr gefunden“. Für mehrfach vorhandenen Text gilt das bei Funden aus neuen Prüfungen.
+- Wochentage: „Mo–Fr“, „Mo.-Fr.“ oder „Mo - Fr“ werden zu „Mo. – Fr.“ (DIN 5008: Abkürzung mit Punkt, Bis-Strich mit Leerzeichen).
+- Einstellungen: „Speichern“ steht fest am unteren Rand und ist immer sichtbar. Wer mit ungespeicherten Änderungen auf den Zurück-Pfeil klickt, bekommt einen Hinweis mit „Speichern“, „Verwerfen“ und „Weiter bearbeiten“.
+- Einstellungen: Findet „Nach Updates suchen“ eine neue Version, lässt sie sich direkt dort installieren.
+
 ## 2.6.1 – 2026-12-01
 
 - API-Key wechseln repariert: Das Feld in den Einstellungen ist jetzt leer und nimmt nur einen neuen Key auf. Darunter steht, welcher Key aktiv ist (Anfang und letzte 4 Zeichen). Leer lassen behält den aktiven Key.

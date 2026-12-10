@@ -1,7 +1,7 @@
 const { app } = require("indesign");
 const { secureStorage } = require("uxp").storage;
 const { CHECK_KEYS } = require("./checks");
-const { DEFAULT_MODEL, DEFAULT_EFFORT } = require("./models");
+const { DEFAULT_MODEL, DEFAULT_EFFORT, PREVIOUS_DEFAULT_MODEL, MODEL_DEFAULT_VERSION } = require("./models");
 const { DEFAULT_LANGUAGE, isLanguage } = require("./languages");
 
 const API_KEY_STORAGE_KEY = "openaiApiKey";
@@ -52,8 +52,10 @@ const loadPreferences = () => {
   } catch {
     stored = {};
   }
+  const keepsOldDefault = stored.model === PREVIOUS_DEFAULT_MODEL && stored.modelDefaultVersion !== MODEL_DEFAULT_VERSION;
   return {
-    model: stored.model || DEFAULT_MODEL,
+    model: !stored.model || keepsOldDefault ? DEFAULT_MODEL : stored.model,
+    modelDefaultVersion: MODEL_DEFAULT_VERSION,
     effort: stored.effort || DEFAULT_EFFORT,
     language: isLanguage(stored.language) ? stored.language : DEFAULT_LANGUAGE,
     userName: stored.userName || inDesignUserName(),

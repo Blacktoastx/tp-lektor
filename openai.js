@@ -61,7 +61,8 @@ const buildSchema = (checkKeys) => ({
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const supportsReasoningEffort = (model) => /^(gpt-5|o\d)/.test(model);
+// GPT-5, GPT-6 und o-Modelle kennen die Gründlichkeit. Ohne Angabe nutzen GPT-6-Modelle „mittel“ (teurer, langsamer).
+const supportsReasoningEffort = (model) => /^(gpt-[5-9]|o\d)/.test(model);
 
 const buildRequestBody = ({ model, effort, checkKeys, dictionaryTerms = [], language = "de", chunk }) => {
   const body = {

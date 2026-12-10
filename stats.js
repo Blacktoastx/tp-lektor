@@ -1,6 +1,6 @@
 const { estimateCostUsd } = require("./models");
 
-const TYPE_ORDER = ["Rechtschreibung", "Grammatik", "Zeichensetzung", "Typografie", "Lektorat"];
+const TYPE_ORDER = ["Rechtschreibung", "Grammatik", "Zeichensetzung", "Typografie", "Lektorat", "Umweltaussage"];
 
 const countBy = (items, keyOf) => {
   const counts = new Map();

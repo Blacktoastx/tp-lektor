@@ -37,6 +37,7 @@ const {
   renderFindings,
   renderLoading,
   renderHistory,
+  renderProfile,
   createFindingType,
   createChange,
   createCleanState,
@@ -47,6 +48,7 @@ const dictionary = require("./dictionary");
 const { runDinRules } = require("./dinRules");
 const languages = require("./languages");
 const { computeStats } = require("./stats");
+const profileStats = require("./profileStats");
 const updater = require("./updater");
 const { formatPage } = require("./format");
 const store = require("./store");
@@ -202,7 +204,10 @@ const render = () => {
 };
 
 const changeFindingStatus = (finding, status, extra) => {
-  store.updateFindingStatus(getActiveDocument(), finding.id, status, currentUser(), extra);
+  const doc = getActiveDocument();
+  const previousStatus = finding.status;
+  store.updateFindingStatus(doc, finding.id, status, currentUser(), extra);
+  profileStats.recordStatusChange(currentUser(), doc.name, finding, previousStatus, status);
   render();
 };
 
@@ -217,6 +222,7 @@ const ignoreAllLike = (finding) => {
     "ignored",
     currentUser()
   );
+  profileStats.recordIgnored(currentUser(), count);
   render();
   return count;
 };
@@ -230,6 +236,7 @@ const addFindingToDictionary = (finding) => {
     .map((candidate) => candidate.id);
   if (coveredIds.length > 0) {
     store.updateFindingsStatus(doc, coveredIds, "ignored", currentUser(), {}, "ins Wörterbuch");
+    profileStats.recordIgnored(currentUser(), coveredIds.length);
   }
   render();
   const status = added ? "hinzugefügt" : "war schon enthalten";
@@ -549,6 +556,20 @@ const contradictsDin5008 = (raw, language) => {
   return onlySpaceKindChanged || removesDashSpaces;
 };
 
+// Merkt sich, in welchem Textabschnitt und wo ungefähr die Stelle steht. Damit trifft „Übernehmen“
+// die richtige Stelle, auch wenn derselbe Text mehrfach im Dokument vorkommt.
+const findingPosition = (entry, original) => {
+  try {
+    if (entry.storyId === undefined) {
+      entry.storyId = entry.paragraph.parentStory.id;
+      entry.storyIndex = entry.paragraph.index;
+    }
+    return { storyId: entry.storyId, storyIndex: entry.storyIndex + entry.text.indexOf(original) };
+  } catch {
+    return {};
+  }
+};
+
 // Das Modell kann Fehler erfinden oder IDs verwechseln – nur Funde behalten, die wirklich im Absatz stehen.
 const verifyFindings = (rawFindings, entriesById, runId, createdAt) => {
   const seen = new Set();
@@ -572,9 +593,11 @@ const verifyFindings = (rawFindings, entriesById, runId, createdAt) => {
       original: raw.original,
       korrektur: raw.korrektur,
       erklaerung: raw.erklaerung,
-      hint: Boolean(raw.hint),
+      // EmpCo-Funde sind immer nur Hinweise: Ob eine Aussage belegt ist, kann nur der Mensch prüfen.
+      hint: Boolean(raw.hint) || raw.typ === "Umweltaussage",
       ruleId: raw.ruleId || null,
       contextCore: buildContextCore(entry.text, raw.original),
+      ...findingPosition(entry, raw.original),
       contextAfter: null,
       status: "open",
       createdAt,
@@ -704,6 +727,7 @@ const checkDocument = async () => {
       rejected,
       dictionaryHidden,
       usage,
+      durationMs: Date.now() - new Date(startedAt).getTime(),
       cancelled: state.cancelled,
     };
     // Bei „Nur Auswahl“ ersetzt die Prüfung nur offene Fehler, deren Textstelle im geprüften Text liegt.
@@ -719,6 +743,7 @@ const checkDocument = async () => {
     };
     const shouldSaveLog = preferences.saveRunLogs && exchanges.length > 0;
     const data = store.addRun(doc, run, allowed, replaceScope, shouldSaveLog ? log : null);
+    profileStats.recordRun(run.user, doc.name, run.pagesChecked);
     const savedRun = data.runs[data.runs.length - 1];
 
     const hidden = savedRun.hiddenCount > 0 ? ` ${savedRun.hiddenCount} waren schon bekannt oder ignoriert.` : "";
@@ -829,7 +854,7 @@ const createOption = (option, isOn, onSelect) => {
   return row;
 };
 
-const settingsDraft = { model: "", effort: "", language: "", apiKey: "", colors: null };
+const settingsDraft = { model: "", effort: "", language: "", apiKey: "", colors: null, baseline: "" };
 
 // ---------- Farbeinstellungen ----------
 
@@ -943,6 +968,39 @@ const pluginVersion = () => {
   }
 };
 
+// Alles, was „Speichern“ übernehmen würde. Weicht es vom Stand beim Öffnen ab, gibt es ungespeicherte Änderungen.
+const settingsSnapshot = () =>
+  JSON.stringify({
+    name: $("settingsName").value.trim(),
+    apiKey: settings.cleanApiKey($("settingsApiKey").value) || settingsDraft.apiKey,
+    customModel: $("settingsCustomModel").value.trim(),
+    model: settingsDraft.model,
+    effort: settingsDraft.effort,
+    language: settingsDraft.language,
+    saveLogs: $("settingsSaveLogs").checked,
+    colors: settingsDraft.colors,
+  });
+
+const hideUnsavedBar = () => {
+  $("unsavedBar").className = "unsaved-bar";
+};
+
+const leaveSettings = () => {
+  if (settingsSnapshot() !== settingsDraft.baseline) {
+    hideNotice("settingsNotice");
+    $("unsavedBar").className = "unsaved-bar visible";
+    return;
+  }
+  showScreen("main");
+};
+
+const discardSettings = () => {
+  hideUnsavedBar();
+  // Farben wirken schon in der Vorschau; beim Verwerfen gilt wieder der gespeicherte Stand.
+  showScreen("main");
+  render();
+};
+
 const openSettings = () => {
   const preferences = settings.loadPreferences();
   settingsDraft.model = preferences.model;
@@ -960,8 +1018,11 @@ const openSettings = () => {
   $("settingsSaveLogs").checked = preferences.saveRunLogs;
   $("versionLabel").textContent = `TP Lektor ${pluginVersion()}`.trim();
   hideNotice("settingsNotice");
+  hideUnsavedBar();
   renderSettingsOptions();
   renderColorSettings();
+  renderSettingsUpdate();
+  settingsDraft.baseline = settingsSnapshot();
   showScreen("settings");
 };
 
@@ -970,6 +1031,7 @@ const saveSettings = async () => {
   // Feldwert und zuletzt getippter Wert: Je nach InDesign-Version ist der Feldwert beim Klick noch nicht aktualisiert.
   const newApiKey = settings.cleanApiKey($("settingsApiKey").value) || settingsDraft.apiKey;
   const customModel = $("settingsCustomModel").value.trim();
+  hideUnsavedBar();
   if (!userName) throw new Error("Bitte gib deinen Namen ein.");
 
   let keyMessage = "";
@@ -1002,6 +1064,17 @@ const clearDocumentLogs = () => {
   const count = store.clearRunLogs(doc);
   const message = count > 0 ? `${count} Prüfprotokolle aus „${doc.name}“ gelöscht.` : `„${doc.name}“ enthält keine Prüfprotokolle.`;
   showNotice(message, "info", "settingsNotice");
+};
+
+// ---------- Mein Profil ----------
+
+const openProfile = () => {
+  const user = currentUser();
+  renderProfile($("profileContent"), profileStats.loadProfile(user), () => {
+    profileStats.resetProfile(user);
+    openProfile();
+  });
+  showScreen("profile");
 };
 
 const clearDocumentData = () => {
@@ -1133,7 +1206,14 @@ const bindEvents = () => {
   $("btnSettings").addEventListener("click", () => {
     if (!state.running) openSettings();
   });
-  $("btnSettingsBack").addEventListener("click", () => showScreen("main"));
+  $("btnSettingsBack").addEventListener("click", leaveSettings);
+  $("btnUnsavedSave").addEventListener("click", runSafely(saveSettings, "settingsNotice"));
+  $("btnUnsavedDiscard").addEventListener("click", discardSettings);
+  $("btnUnsavedStay").addEventListener("click", hideUnsavedBar);
+  $("btnProfile").addEventListener("click", () => {
+    if (!state.running) runSafely(openProfile)();
+  });
+  $("btnProfileBack").addEventListener("click", () => showScreen("main"));
   $("btnSettingsSave").addEventListener("click", runSafely(saveSettings, "settingsNotice"));
   $("settingsApiKey").addEventListener("input", (event) => {
     settingsDraft.apiKey = settings.cleanApiKey(event.target.value);
@@ -1164,6 +1244,15 @@ const showUpdateBanner = (latest) => {
   $("updateBanner").className = "update-banner visible";
 };
 
+// Dasselbe Update direkt in den Einstellungen, damit man zum Installieren nicht zurück muss.
+const renderSettingsUpdate = () => {
+  const latest = updateState.latest;
+  $("settingsUpdate").className = latest ? "settings-update visible" : "settings-update";
+  if (!latest) return;
+  $("settingsUpdateTitle").textContent = `Version ${latest.version} verfügbar (installiert: ${pluginVersion()})`;
+  $("settingsUpdateNotes").textContent = formatReleaseNotes(latest.notes);
+};
+
 const hideUpdateBanner = () => {
   $("updateBanner").className = "update-banner";
 };
@@ -1187,7 +1276,8 @@ const checkForUpdatesNow = async () => {
   const result = await updater.checkForUpdate(pluginVersion(), { force: true });
   if (result.available) {
     showUpdateBanner(result.latest);
-    showNotice(`Version ${result.latest.version} ist verfügbar. Der Hinweis steht oben in der Hauptansicht.`, "info", "settingsNotice");
+    renderSettingsUpdate();
+    showNotice(`Version ${result.latest.version} ist verfügbar. Du kannst sie direkt hier unten installieren.`, "info", "settingsNotice");
   } else if (result.latest) {
     showNotice(`TP Lektor ist aktuell (${pluginVersion()}).`, "info", "settingsNotice");
   } else {
@@ -1195,18 +1285,19 @@ const checkForUpdatesNow = async () => {
   }
 };
 
-const downloadUpdate = async () => {
-  showNotice("Update wird geladen …");
+const downloadUpdate = async (noticeId = "notice") => {
+  showNotice("Update wird geladen …", "info", noticeId);
   const way = await updater.installUpdate(updateState.latest);
   if (way === "installer") {
-    showNotice("Creative Cloud installiert das Update. Danach InDesign neu starten.");
+    showNotice("Creative Cloud installiert das Update. Danach InDesign neu starten.", "info", noticeId);
   } else {
-    showNotice("Download im Browser gestartet. Die .ccx-Datei im Download-Ordner doppelklicken.");
+    showNotice("Download im Browser gestartet. Die .ccx-Datei im Download-Ordner doppelklicken.", "info", noticeId);
   }
 };
 
 const bindUpdateEvents = () => {
-  $("btnUpdateDownload").addEventListener("click", runSafely(downloadUpdate));
+  $("btnUpdateDownload").addEventListener("click", runSafely(() => downloadUpdate()));
+  $("btnSettingsUpdate").addEventListener("click", runSafely(() => downloadUpdate("settingsNotice"), "settingsNotice"));
   $("btnUpdateLater").addEventListener("click", () => {
     if (updateState.latest) updater.dismiss(updateState.latest.version);
     hideUpdateBanner();

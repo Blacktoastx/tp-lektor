@@ -1,5 +1,6 @@
 const { CHECKS } = require("./checks");
 const { languageLabel } = require("./languages");
+const { estimateCostUsd, EFFORT_OPTIONS } = require("./models");
 const colors = require("./colors");
 const {
   formatTime,
@@ -292,6 +293,80 @@ const renderStats = (container, stats, onExport) => {
   container.appendChild(exportButton);
 };
 
+// ---------- Mein Profil ----------
+
+// Zurücksetzen braucht zwei Klicks, weil es nicht rückgängig zu machen ist.
+const createConfirmButton = (label, confirmLabel, onConfirm) => {
+  const button = createElement("div", "btn-outline danger", label);
+  let armed = false;
+  button.addEventListener("click", () => {
+    if (!armed) {
+      armed = true;
+      button.textContent = confirmLabel;
+      return;
+    }
+    onConfirm();
+  });
+  return button;
+};
+
+const renderProfile = (container, profile, onReset) => {
+  container.innerHTML = "";
+  append(
+    container,
+    append(createElement("div", "profile-head"), createAvatar(profile.user), createElement("div", "profile-name", profile.user)),
+    createElement("div", "field-hint", `Über alle Dokumente seit ${formatDateTime(profile.since)}. Nur auf diesem Rechner gespeichert.`)
+  );
+
+  append(
+    container,
+    append(
+      createElement("div", "tiles"),
+      createTile(formatNumber(profile.applied), "korrigiert"),
+      createTile(formatNumber(profile.ignored), "ignoriert")
+    ),
+    append(
+      createElement("div", "tiles"),
+      createTile(formatNumber(profile.runs), profile.runs === 1 ? "Prüfung" : "Prüfungen"),
+      createTile(formatNumber(profile.documents), profile.documents === 1 ? "Dokument" : "Dokumente")
+    )
+  );
+
+  const facts = [
+    profile.topType ? `Häufigste Fehlerart: ${profile.topType}` : null,
+    profile.acceptanceRate !== null ? `Übernahmequote: ${formatPercent(profile.acceptanceRate)}` : null,
+    profile.pagesChecked > 0 ? `Geprüfte Seiten: ${formatNumber(profile.pagesChecked)}` : null,
+  ].filter(Boolean);
+  for (const fact of facts) container.appendChild(createElement("div", "list-row", fact));
+
+  if (profile.byType.length > 0) {
+    container.appendChild(createElement("div", "section-title", "Korrigiert nach Art"));
+    const max = Math.max(...profile.byType.map((row) => row.count));
+    for (const row of profile.byType) container.appendChild(createBarRow(row.typ, row.count, max));
+  }
+
+  if (profile.topMistakes.length > 0) {
+    container.appendChild(createElement("div", "section-title", "Häufigste Fehler"));
+    for (const mistake of profile.topMistakes) {
+      container.appendChild(
+        append(
+          createElement("div", "list-row"),
+          createChange(mistake.original, mistake.korrektur),
+          createElement("span", "muted", `${mistake.count}×`)
+        )
+      );
+    }
+  }
+
+  if (profile.applied === 0 && profile.runs === 0) {
+    container.appendChild(
+      createElement("div", "empty", "Noch keine Daten. Die Statistik füllt sich ab jetzt mit jeder Prüfung und jeder übernommenen Korrektur.")
+    );
+  }
+
+  container.appendChild(createConfirmButton("Meine Statistik zurücksetzen", "Wirklich zurücksetzen? Nochmal klicken", onReset));
+};
+
 // ---------- Historie ----------
 
 const EVENT_LABELS = {
@@ -323,6 +398,18 @@ const describeRun = (run) => {
   // Ältere Prüfungen ohne Sprachangabe liefen immer auf Deutsch.
   const language = run.language && run.language !== "de" ? ` · ${languageLabel(run.language)}` : "";
   return `${checkLabels}${language} · ${formatRange(run.range)} · ${run.findingsCount} neue Fehler${hidden}${cancelled}`;
+};
+
+// Zweite Zeile zum Vergleichen der Modelle: Modell, Gründlichkeit, Dauer und geschätzte Kosten.
+const describeRunModel = (run) => {
+  if (!run.model) return null;
+  const effort = EFFORT_OPTIONS.find((option) => option.id === run.effort);
+  const seconds = run.durationMs ? ` · ${Math.max(1, Math.round(run.durationMs / 1000))} s` : "";
+  const cost = run.usage ? estimateCostUsd(run.model, run.usage) : null;
+  const costText = cost !== null ? ` · ${formatUsd(cost)}` : "";
+  // Gesamtzahl inklusive schon bekannter Funde, damit Prüfungen desselben Textes vergleichbar sind.
+  const total = (run.findingsCount || 0) + (run.hiddenCount || 0);
+  return `${run.model}${effort ? ` · ${effort.label}` : ""} · ${total} Funde gesamt${seconds}${costText}`;
 };
 
 const prettyJson = (raw) => {
@@ -402,7 +489,8 @@ const renderRuns = (container, data, logHandlers) => {
         createAvatar(run.user),
         createElement("span", "", `${formatDateTime(run.startedAt)} · geprüft von ${run.user || "Unbekannt"}`)
       ),
-      createElement("div", "run-meta", describeRun(run))
+      createElement("div", "run-meta", describeRun(run)),
+      run.model ? createElement("div", "run-meta", describeRunModel(run)) : null
     );
     if (run.hasLog) {
       runElement.appendChild(
@@ -426,6 +514,7 @@ module.exports = {
   renderFindings,
   renderLoading,
   renderHistory,
+  renderProfile,
   createFindingType,
   createChange,
   createCleanState,

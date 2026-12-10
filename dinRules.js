@@ -15,6 +15,8 @@ const UNITS_EN = ["kg", "mg", "km", "cm", "mm", "m²", "m³", "ml", "kWh", "kW",
 
 const UNITS = ["%", "‰", "€", "£", "\\$", "°C", "°F", "kg", "mg", "km", "cm", "mm", "m²", "m³", "ml", "kWh", "kW", "MB", "GB", "TB", "KB", "Hz", "EUR", "USD", "CHF"];
 
+const WEEKDAYS = "Mo|Di|Mi|Do|Fr|Sa|So";
+
 const ABBREVIATIONS = [
   ["z", "B"], ["d", "h"], ["u", "a"], ["i", "d", "R"], ["o", "Ä"], ["o", "ä"], ["u", "ä"], ["u", "U"],
   ["z", "T"], ["s", "o"], ["s", "u"], ["i", "A"], ["i", "V"], ["v", "a"], ["z", "H"], ["u", "v", "m"],
@@ -44,6 +46,13 @@ const RULES = [
     pattern: new RegExp(`\\bvon${SPACE}+(\\d{1,2}(?:[:.]\\d{2})?)${SPACE}*[-–]${SPACE}*(\\d{1,2}(?:[:.]\\d{2})?)`, "g"),
     fix: (m) => `von ${m[1]} bis ${m[2]}`,
     erklaerung: "DIN 5008: Steht „von“ davor, wird „bis“ ausgeschrieben statt eines Strichs.",
+  },
+  {
+    id: "W1",
+    hint: false,
+    pattern: new RegExp(`(?<!\\p{L})(${WEEKDAYS})\\.?${SPACE}*[-–]${SPACE}*(${WEEKDAYS})\\.?(?!\\p{L})`, "gu"),
+    fix: (m) => `${m[1]}.${NBSP}– ${m[2]}.`,
+    erklaerung: "DIN 5008: Abgekürzte Wochentage mit Punkt, dazwischen ein Bis-Strich mit Leerzeichen (davor geschützt): Mo. – Fr.",
   },
   {
     id: "S2",
@@ -272,7 +281,7 @@ const RULES = [
 ];
 
 // Diese Regeln gelten nur für deutschen Text (DIN 5008 und deutsche Anführungszeichen).
-const GERMAN_RULE_IDS = new Set(["S4", "S2", "U1", "D1", "D2", "E2", "E1", "A1", "T1", "T2", "T3", "S3", "Q1", "S1"]);
+const GERMAN_RULE_IDS = new Set(["W1", "S4", "S2", "U1", "D1", "D2", "E2", "E1", "A1", "T1", "T2", "T3", "S3", "Q1", "S1"]);
 for (const rule of RULES) {
   if (!rule.language && GERMAN_RULE_IDS.has(rule.id)) rule.language = "de";
 }

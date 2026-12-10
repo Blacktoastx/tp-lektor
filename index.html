@@ -55,6 +55,7 @@
         </div>
         <div class="header-icons">
           <img id="btnFocusPanel" class="icon-button" data-icon="compact" src="icons/compact.svg" title="Kompakte Ansicht: Fehler einzeln durchgehen" />
+          <img id="btnProfile" class="icon-button" data-icon="user" src="icons/user.svg" title="Mein Profil: Statistik über alle Dokumente" />
           <img id="btnSettings" class="icon-button" data-icon="gear" src="icons/gear.svg" title="Einstellungen" />
         </div>
       </div>
@@ -72,6 +73,10 @@
           <div class="check-row">
             <input type="checkbox" id="check-editing" data-check="editing" />
             <span class="check-label" data-for="check-editing" title="Lektorieren">Lektorieren</span>
+          </div>
+          <div class="check-row">
+            <input type="checkbox" id="check-empco" data-check="empco" />
+            <span class="check-label" data-for="check-empco" title="Umwelt- und Nachhaltigkeitsaussagen nach der EmpCo-Richtlinie (UWG seit 27.09.2026) prüfen. Nur Hinweise, keine Rechtsberatung.">EmpCo-Umweltaussagen</span>
           </div>
           <div class="check-row selection-row">
             <input type="checkbox" id="check-selection" data-option="selection" />
@@ -109,6 +114,17 @@
 
       <!-- Statuszeile: immer an derselben Stelle unten, damit die Fehlerliste beim Ein-/Ausblenden nicht springt. -->
       <div id="notice" class="status-bar"></div>
+    </section>
+
+    <!-- Profil -->
+    <section id="screen-profile" class="screen">
+      <div class="header">
+        <div id="btnProfileBack" class="collapse-toggle">
+          <img class="chevron" data-icon="arrow-left" src="icons/arrow-left.svg" />
+          <span>Mein Profil</span>
+        </div>
+      </div>
+      <div id="profileContent" class="settings-scroll"></div>
     </section>
 
     <!-- Einstellungen -->
@@ -191,10 +207,30 @@
           <div id="btnClearData" class="btn-outline danger">Prüfdaten löschen</div>
         </div>
 
-        <div id="settingsNotice" class="notice"></div>
-        <div id="btnSettingsSave" class="btn-primary">Speichern</div>
         <div id="versionLabel" class="version">TP Lektor</div>
         <div id="btnCheckUpdate" class="version-link">Nach Updates suchen</div>
+        <div id="settingsUpdate" class="settings-update">
+          <div id="settingsUpdateTitle" class="update-title"></div>
+          <div id="settingsUpdateNotes" class="update-notes"></div>
+          <div class="update-actions">
+            <div id="btnSettingsUpdate" class="btn-small filled">Jetzt installieren</div>
+          </div>
+          <div class="update-hint">Creative Cloud ersetzt die alte Version. Danach InDesign neu starten.</div>
+        </div>
+      </div>
+
+      <!-- Fester Fuß: Speichern bleibt sichtbar, egal wie weit gescrollt ist. -->
+      <div class="settings-footer">
+        <div id="settingsNotice" class="notice"></div>
+        <div id="unsavedBar" class="unsaved-bar">
+          <div class="unsaved-text">Deine Änderungen sind noch nicht gespeichert.</div>
+          <div class="update-actions">
+            <div id="btnUnsavedSave" class="btn-small filled">Speichern</div>
+            <div id="btnUnsavedDiscard" class="btn-small outline">Verwerfen</div>
+            <div id="btnUnsavedStay" class="btn-small outline">Weiter bearbeiten</div>
+          </div>
+        </div>
+        <div id="btnSettingsSave" class="btn-primary">Speichern</div>
       </div>
     </section>
 

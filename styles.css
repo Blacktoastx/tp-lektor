@@ -1167,3 +1167,66 @@ body {
 .status-bar.error {
   color: var(--danger);
 }
+
+/* Mein Profil */
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 4px;
+}
+
+.profile-name {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+#profileContent .tiles {
+  margin-top: 8px;
+}
+
+#profileContent .btn-outline {
+  margin-top: 14px;
+}
+
+/* Einstellungen: fester Fuß mit Speichern, Hinweis auf ungespeicherte Änderungen, Update */
+.settings-footer {
+  flex-shrink: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--divider);
+}
+
+.settings-footer .btn-primary {
+  margin-top: 6px;
+}
+
+.unsaved-bar {
+  display: none;
+  flex-direction: column;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--danger);
+  border-radius: 6.5px;
+}
+
+.unsaved-bar.visible {
+  display: flex;
+}
+
+.unsaved-text {
+  font-size: 9.5px;
+  margin-bottom: 5px;
+}
+
+.settings-update {
+  display: none;
+  flex-direction: column;
+  margin: 8px 0 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--divider);
+  border-radius: 6.5px;
+}
+
+.settings-update.visible {
+  display: flex;
+}
